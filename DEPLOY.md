@@ -6,6 +6,9 @@
 
 You never hand over a key or seed. The `/deploy` page sends one contract-creation transaction through *your* browser wallet. The wallet you connect becomes the contract **owner**. The attester starts off (zero address), so launch mints are self-reported. You can turn an attester on later from the owner wallet.
 
+**If the wallet says "network fee estimation unsuccessful"**
+That message usually comes from the wallet (OKX is a common one), not from the contract reverting. The creation transaction estimates cleanly on Base at about 1.91M gas, and the page now sends a gas limit (node estimate + 20%, or 2.5M as a fallback) plus EIP-1559 fees so the wallet can skip its own estimate. Still switch the wallet to **Base** first — the page shows a Switch to Base button. If OKX still won't show a confirm screen, try MetaMask or Rabby with the same address, or use Remix below.
+
 **You need**
 - A browser-extension wallet (MetaMask, Rabby, Coinbase Wallet extension). Smart Wallet is offered too but contract creation from a smart account is less tested; use an ordinary wallet if you can.
 - About **0.0002 ETH on Base** in that wallet. The deploy uses roughly 1.9M gas, which at Base's usual fees is a fraction of a cent to a few cents. 0.0002 ETH is a generous cushion. To get ETH on Base: buy ETH on Coinbase and send it to your wallet address choosing the **Base** network, or use https://bridge.base.org to bridge from Ethereum mainnet.

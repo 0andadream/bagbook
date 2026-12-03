@@ -7,7 +7,8 @@ export const wagmiConfig = createConfig({
   chains: [base, baseSepolia],
   connectors: [coinbaseWallet({ appName: "Bagbook", preference: { options: "smartWalletOnly" } }), injected({ shimDisconnect: true })],
   transports: {
-    [base.id]: http(),
+    // official mainnet.base.org often rate-limits unauthenticated eth_estimateGas
+    [base.id]: http("https://base-rpc.publicnode.com"),
     [baseSepolia.id]: http(),
   },
   ssr: true,
