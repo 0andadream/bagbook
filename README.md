@@ -4,6 +4,8 @@
 
 Live site: [https://bagbook.up.railway.app](https://bagbook.up.railway.app) (Railway). Try the demo address from the landing page, or open [`/r/0x1879d401b037dd8d424f548a38ab797bba9d304b`](https://bagbook.up.railway.app/r/0x1879d401b037dd8d424f548a38ab797bba9d304b).
 
+The Issue contract is live on **Base mainnet**: [`0xaac6b8951d3e83b986be91c1fd8a9d3010f76675`](https://basescan.org/address/0xaac6b8951d3e83b986be91c1fd8a9d3010f76675) (created in [tx 0x4eb9…92a1](https://basescan.org/tx/0x4eb9254b613287af43bb024878b0a8eba888f42f65e49dcbdbae7a11eb7b92a1) at block `65534108`, 3 Dec 2026, 12:26 PM WAT). Owner is the deployer's wallet. The attester is off for launch, so minting is open and self-reported. Source is an [exact match on Sourcify](https://sourcify.dev/server/v2/contract/8453/0xaac6b8951d3e83b986be91c1fd8a9d3010f76675) (creation and runtime). A push from Sourcify to Basescan hit their daily submission limit; Blockscout returned 503. Explorers often pick up a Sourcify match later.
+
 Paste a Base address and flip through seven pages of its 2026 in Coinbase tokenized stocks: days in the market, how many names, the best pick, the longest hold, a one-line read on how it traded, and a tier. Then keep the issue as a free, soulbound NFT.
 
 ![Bagbook landing page](shots/landing.png)
@@ -56,8 +58,8 @@ From a checkout, with Node.js 20+ and Foundry:
 6. Press **Try the demo address**. Wait for "Printing…" to finish.
 7. Confirm page 1 shows `0x1879…304B` and a first hold of 26 Aug 2026.
 8. Confirm page 2 shows 100 days (or more, if you run this later), page 4 shows AAPL, and page 5 shows a 100-day hold.
-9. On page 7, press **Download card** and check you get a 1080×1350 PNG. **Share on X** opens a prefilled post that you can edit or cancel. Bagbook never posts by itself.
-10. Open `/leaderboard`. The yellow banner says the rows are demo data, because no issue has been minted yet.
+9. On page 7, press **Download card** and check you get a 1080×1350 PNG. **Share on X** opens a prefilled post that you can edit or cancel. Bagbook never posts by itself. **Mint Issue 2026** should be enabled (you must connect the same wallet as the recap to mint).
+10. Open `/leaderboard`. It reads onchain mint events. An empty table is fine until someone mints; there should be no demo banner once the live contract is configured.
 
 ## The problem
 
@@ -161,8 +163,9 @@ Copy `.env.example` to `.env.local` if you want to change anything. Every value 
 | --- | --- |
 | `BASE_RPC_URL` | `https://base-rpc.publicnode.com` |
 | `ARCHIVE_RPC_URLS` | Alchemy's public Base endpoint and Tenderly's public gateway |
-| `NEXT_PUBLIC_BAGBOOK_ADDRESS` | empty: the mint button says "Mint opens at launch" |
-| `NEXT_PUBLIC_BAGBOOK_CHAIN_ID` | `84532` (Base Sepolia) |
+| `NEXT_PUBLIC_BAGBOOK_ADDRESS` | `0xaac6b8951d3e83b986be91c1fd8a9d3010f76675` on the live site |
+| `NEXT_PUBLIC_BAGBOOK_CHAIN_ID` | `8453` (Base mainnet) on the live site |
+| `NEXT_PUBLIC_BAGBOOK_DEPLOY_BLOCK` | `65534108` on the live site |
 | `NEXT_PUBLIC_BUILDER_CODE` | `bagbook` (placeholder) |
 | `ATTESTER_PRIVATE_KEY` | empty: mints are self-reported |
 
@@ -193,6 +196,6 @@ Next.js 16, React 19, wagmi 3 with the Coinbase Smart Wallet and injected connec
 - The free archive endpoints can rate-limit. Failed days carry the previous day forward, and the count is in `meta.snapshotsFailed`. A paid archive RPC in `ARCHIVE_RPC_URLS` fixes this.
 - The demo address `0x1879…304B` is a real public wallet chosen because it held five stocks from late August. It is not affiliated with this project.
 - The leaderboard shows a labelled demo list until the contract is deployed and someone mints.
-- No contract is deployed yet. The mint button is disabled until `NEXT_PUBLIC_BAGBOOK_ADDRESS` is set. `/deploy` is public but harmless: it only ever sends a transaction from the visitor's own wallet and makes that wallet the owner of its own copy.
+- The Issue contract is on Base mainnet at `0xaac6…6675`. A second deploy from `/deploy` would create a separate copy owned by whoever sends that transaction; the app points at the address above.
 - The "not a US person" box is a self-attestation stored in your browser. It is not KYC.
 - Not affiliated with Coinbase or Base. Not financial advice. Tokenized stocks carry no voting or shareholder rights.

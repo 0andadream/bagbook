@@ -25,36 +25,46 @@ export async function getBoard(): Promise<Board> {
   if (BAGBOOK_ADDRESS) {
     try {
       const chain = BAGBOOK_CHAIN_ID === base.id ? base : baseSepolia;
-      const client = createPublicClient({ chain, transport: http(process.env.BAGBOOK_RPC_URL) });
+      const client = createPublicClient({
+        chain,
+        transport: http(process.env.BAGBOOK_RPC_URL || process.env.BASE_RPC_URL || "https://base-rpc.publicnode.com"),
+      });
       const head = await client.getBlockNumber();
+      const start = BAGBOOK_DEPLOY_BLOCK > 0n ? BAGBOOK_DEPLOY_BLOCK : head > 50_000n ? head - 50_000n : 0n;
       const step = 9_000n;
       const logs = [];
-      for (let from = BAGBOOK_DEPLOY_BLOCK; from <= head; from += step) {
+      for (let from = start; from <= head; from += step) {
         const to = from + step - 1n > head ? head : from + step - 1n;
         logs.push(...(await client.getLogs({ address: BAGBOOK_ADDRESS, event, fromBlock: from, toBlock: to })));
       }
-      if (logs.length) {
-        board = {
-          demo: false,
-          note: `Read from IssueMinted events on ${chain.name}.`,
-          rows: rank(
-            logs.map((l) => ({
-              who: `${l.args.holder!.slice(0, 6)}…${l.args.holder!.slice(-4)}`,
-              address: l.args.holder!,
-              tier: TIERS[l.args.tier!] ?? "Scout",
-              tierIndex: l.args.tier!,
-              daysHeld: l.args.daysHeld!,
-              names: l.args.names!,
-              longestHold: l.args.longestHold!,
-            })),
-          ),
-        };
-      }
-    } catch {}
+      board = {
+        demo: false,
+        note: logs.length
+          ? `Read from IssueMinted events on ${chain.name}.`
+          : `No Issues have been minted yet. This board will fill from mint events on ${chain.name}.`,
+        rows: rank(
+          logs.map((l) => ({
+            who: `${l.args.holder!.slice(0, 6)}…${l.args.holder!.slice(-4)}`,
+            address: l.args.holder!,
+            tier: TIERS[l.args.tier!] ?? "Scout",
+            tierIndex: l.args.tier!,
+            daysHeld: l.args.daysHeld!,
+            names: l.args.names!,
+            longestHold: l.args.longestHold!,
+          })),
+        ),
+      };
+    } catch (e) {
+      board = {
+        demo: false,
+        note: `The Issue contract is live, but mint events could not be read just now${e instanceof Error ? `: ${e.message.split("\n")[0]}` : ""}.`,
+        rows: [],
+      };
+    }
   }
   board ??= {
     demo: true,
-    note: "Demo data. No Issues have been minted yet, so these rows are a seeded example, not real wallets.",
+    note: "Demo data. No Issue contract is configured, so these rows are a seeded example, not real wallets.",
     rows: rank(seed.map((s) => ({ who: s.handle, address: null, tier: TIERS[s.tier], tierIndex: s.tier, daysHeld: s.daysHeld, names: s.names, longestHold: s.longestHold }))),
   };
   cache = { at: Date.now(), board };

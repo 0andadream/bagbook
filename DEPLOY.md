@@ -1,6 +1,16 @@
 # Deploying Bagbook
 
-**Status.** The app is live at https://bagbook.up.railway.app (Railway, project `bagbook`). The Issue contract is **not deployed** anywhere yet, so the mint button says "Mint opens at launch". No key lives in this repo or on Railway.
+**Status.** The app is live at https://bagbook.up.railway.app (Railway, project `bagbook`). The Issue contract is live on Base mainnet:
+
+- Contract: [`0xaac6b8951d3e83b986be91c1fd8a9d3010f76675`](https://basescan.org/address/0xaac6b8951d3e83b986be91c1fd8a9d3010f76675)
+- Tx: [`0x4eb9254b613287af43bb024878b0a8eba888f42f65e49dcbdbae7a11eb7b92a1`](https://basescan.org/tx/0x4eb9254b613287af43bb024878b0a8eba888f42f65e49dcbdbae7a11eb7b92a1)
+- Block: `65534108` (3 Dec 2026, 12:26 PM WAT)
+- Owner: `0x3750e5aa1f9361234f01a97d0d3b23561191b3fd`
+- Attester: none (self-reported mints until the owner sets one)
+- `year()`: 2026
+- Image base: `https://bagbook.up.railway.app/api/card/`
+
+No attester key lives in this repo or on Railway. `/deploy` can still be used to create *another* copy; the app is pointed at the address above.
 
 ## Mainnet deploy: do it yourself from your own wallet
 
