@@ -2,6 +2,8 @@
 
 **Your year in tokenized stocks, printed onchain.**
 
+Live site: [https://bagbook.up.railway.app](https://bagbook.up.railway.app) (Railway). Try the demo address from the landing page, or open [`/r/0x1879d401b037dd8d424f548a38ab797bba9d304b`](https://bagbook.up.railway.app/r/0x1879d401b037dd8d424f548a38ab797bba9d304b).
+
 Paste a Base address and flip through seven pages of its 2026 in Coinbase tokenized stocks: days in the market, how many names, the best pick, the longest hold, a one-line read on how it traded, and a tier. Then keep the issue as a free, soulbound NFT.
 
 ![Bagbook landing page](shots/landing.png)
@@ -16,6 +18,7 @@ Built for Base's Stocks Maxxing hackathon. Every number comes from public data r
 - `/r/<address>` is the seven-page recap.
 - `/api/card/<address>` is the 1080×1350 share card (PNG).
 - `/leaderboard` and `/club` rank wallets that minted their issue.
+- `/deploy` is the owner-only page that deploys the Issue contract from your own wallet (see [DEPLOY.md](DEPLOY.md)).
 
 ## Quickstart
 
@@ -190,6 +193,6 @@ Next.js 16, React 19, wagmi 3 with the Coinbase Smart Wallet and injected connec
 - The free archive endpoints can rate-limit. Failed days carry the previous day forward, and the count is in `meta.snapshotsFailed`. A paid archive RPC in `ARCHIVE_RPC_URLS` fixes this.
 - The demo address `0x1879…304B` is a real public wallet chosen because it held five stocks from late August. It is not affiliated with this project.
 - The leaderboard shows a labelled demo list until the contract is deployed and someone mints.
-- No contract is deployed. The mint button is disabled until `NEXT_PUBLIC_BAGBOOK_ADDRESS` is set.
+- No contract is deployed yet. The mint button is disabled until `NEXT_PUBLIC_BAGBOOK_ADDRESS` is set. `/deploy` is public but harmless: it only ever sends a transaction from the visitor's own wallet and makes that wallet the owner of its own copy.
 - The "not a US person" box is a self-attestation stored in your browser. It is not KYC.
 - Not affiliated with Coinbase or Base. Not financial advice. Tokenized stocks carry no voting or shareholder rights.
