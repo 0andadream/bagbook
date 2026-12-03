@@ -10,8 +10,8 @@ import { tierFor, type Tier } from "./tiers";
 import { persona } from "./lines";
 
 const DAY = 86400;
-const HISTORY_MAX = Number(process.env.HISTORY_MAX || 12);
 const SNAP_CONCURRENCY = Number(process.env.SNAP_CONCURRENCY || 4);
+const HIST_CONCURRENCY = Number(process.env.HIST_CONCURRENCY || 6);
 
 export type Position = {
   symbol: string;
@@ -148,13 +148,23 @@ async function build(address: `0x${string}`): Promise<Recap> {
   // 3) Daily closes for the biggest names (approximate cost basis).
   // Drop names that never held more than dust.
   const peak = (t: StockToken) => Math.max(...series.map((m) => Number(m.get(t.address.toLowerCase()) ?? 0n))) / 10 ** t.decimals;
-  const tokList = allTouched.filter((t) => peak(t) * (prices.get(t.address.toLowerCase())?.usd ?? 0) >= 0.5);
-  const ranked = tokList
-    .map((t) => ({ t, v: peak(t) * (prices.get(t.address.toLowerCase())?.usd ?? 0) }))
-    .sort((a, b) => b.v - a.v)
-    .slice(0, HISTORY_MAX);
+  // Keep any name whose peak holding is worth at least $0.50, or that still has a non-trivial
+  // balance even if a price was missing on a previous pass (Yahoo fills most of those now).
+  const tokList = allTouched.filter((t) => {
+    const px = prices.get(t.address.toLowerCase())?.usd ?? 0;
+    const pk = peak(t);
+    if (px > 0) return pk * px >= 0.5;
+    return pk >= 0.001; // last-resort: don't drop a real holding just because a price failed
+  });
   const history = new Map<string, [number, number][]>();
-  for (const { t } of ranked) history.set(t.address.toLowerCase(), await dailyHistory(t));
+  const histRows = await pool(
+    tokList.map((t) => async () => {
+      const days = await dailyHistory(t);
+      return [t.address.toLowerCase(), days] as const;
+    }),
+    HIST_CONCURRENCY,
+  );
+  for (const [k, days] of histRows) history.set(k, days);
 
   const positions: Position[] = tokList.map((t) => {
     const k = t.address.toLowerCase();
@@ -236,7 +246,11 @@ async function build(address: `0x${string}`): Promise<Recap> {
   const daysInMarket = series.slice(0, days.length).filter((m) => [...m.keys()].some((k) => liveNames.has(k))).length || (heldNow ? 1 : 0);
   const bookValueUsd = positions.reduce((s, p) => s + p.valueNow, 0);
 
-  const priced = positions.filter((p) => p.pnlPct != null && p.costUsd >= 1);
+  // Prefer historically priced names with a material book (not a $5 leftover with a flashy %).
+  const floor = Math.max(25, bookValueUsd * 0.01);
+  const material = (p: Position) => p.pnlPct != null && p.costUsd >= floor;
+  const withHist = positions.filter((p) => p.historyPriced && material(p));
+  const priced = withHist.length ? withHist : positions.filter(material);
   const best = priced.length ? priced.reduce((a, b) => ((b.pnlPct ?? -1) > (a.pnlPct ?? -1) ? b : a)) : (positions[0] ?? null);
   const diamond = positions.length
     ? positions.reduce((a, b) => (b.holdDays > a.holdDays || (b.holdDays === a.holdDays && b.valueNow > a.valueNow) ? b : a))
@@ -277,12 +291,13 @@ async function build(address: `0x${string}`): Promise<Recap> {
       snapshotsFailed: failedSnaps,
       tokenListLive: live,
       pnlApproximate: true,
-      method: "Daily 00:00 UTC balance snapshots (archive eth_call + Multicall3) from 2026-08-12 to today, plus a live read.",
+      method: "Daily 00:00 UTC balance snapshots (archive eth_call + Multicall3) from 2026-08-12 to today, plus a live read. Cost basis uses underlying stock daily closes (Yahoo) times the token multiplier, with DEX history as a fallback.",
       sources: [
         "Coinbase Tokenized Stocks API (token list, multipliers, NAV)",
         "Base mainnet RPC (balanceOf via Multicall3, daily archive snapshots)",
         "Chainlink NAV feeds on Base (current price where a feed exists)",
-        "GeckoTerminal (DEX price + daily closes for approximate P&L)",
+        "Yahoo Finance (underlying stock daily closes × share multiplier, for P&L)",
+        "GeckoTerminal (DEX price + daily closes when no underlying history exists)",
       ],
       ms: Date.now() - t0,
     },

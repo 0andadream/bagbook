@@ -16,6 +16,11 @@ export default function Home() {
     <main>
       <section className="wrap hero">
         <div style={{ position: "relative" }}>
+          <div className="hero-orbits" aria-hidden>
+            <span className="float-sticker" style={{ top: 8, right: 8, background: "var(--butter)", ["--tilt" as string]: "-8deg" }}>Issue 2026</span>
+            <span className="float-sticker" style={{ top: 86, right: 28, background: "var(--pink)", animationDelay: "1.1s", ["--tilt" as string]: "7deg" }}>Soulbound</span>
+            <span className="float-sticker" style={{ top: 150, right: -6, background: "var(--teal)", animationDelay: "0.5s", ["--tilt" as string]: "-3deg" }}>Onchain</span>
+          </div>
           <div className="masthead">
             <span className="chip solid">ISSUE 2026</span>
             <span className="chip">Coinbase tokenized stocks · Base</span>
@@ -28,9 +33,14 @@ export default function Home() {
             keep the issue as a soulbound NFT.
           </p>
           <div className="row" style={{ marginTop: 18 }}>
-            <span className="chip">7 pages</span>
+            <span className="chip">7 full-screen pages</span>
             <span className="chip">real onchain data</span>
             <span className="chip">free mint</span>
+          </div>
+          <div className="hero-band" aria-hidden>
+            {["#00B3A4", "#F3F3F1", "#F5D65A", "#1C4BFF", "#FF6A00", "#FF3D7F"].map((c) => (
+              <i key={c} style={{ background: c }} />
+            ))}
           </div>
         </div>
         <ConnectPanel />
@@ -67,7 +77,7 @@ export default function Home() {
           </div>
           <div className="card">
             <h4>Prices you can check</h4>
-            <p>Chainlink NAV feeds where they exist, then Coinbase NAV, then DEX prices. P&amp;L is labelled approximate.</p>
+            <p>Chainlink NAV and Coinbase NAV for today, plus underlying stock daily closes for P&amp;L. Figures are labelled approximate.</p>
           </div>
         </div>
       </section>

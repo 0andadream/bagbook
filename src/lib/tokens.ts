@@ -1,5 +1,9 @@
+import { getAddress } from "viem";
 import snapshot from "@/data/tokens-snapshot.json";
 import { STOCKS_API } from "./config";
+
+/** Official Coinbase NVDAc on Base. Lookalike 0xB200…09110f is not this token. */
+export const NVDAC_ADDRESS = "0xb20000000000000000000078ee7ce2fE4908108C" as const;
 
 export type StockToken = {
   address: `0x${string}`;
@@ -29,7 +33,7 @@ type Raw = {
 function norm(t: Raw): StockToken {
   const name = t.name.replace(/\s*\(Coinbase Tokenized Stock\)\s*/i, "");
   return {
-    address: t.contract_address as `0x${string}`,
+    address: getAddress(t.contract_address) as `0x${string}`,
     symbol: t.symbol,
     ticker: t.symbol.replace(/c$/, ""),
     name,
@@ -40,6 +44,20 @@ function norm(t: Raw): StockToken {
     firstMint: t.first_mint_date ? Math.floor(Date.parse(t.first_mint_date) / 1000) : 1787529600,
     icon: t.icon_url ?? null,
   };
+}
+
+
+function mergeSnapshot(live: StockToken[]): StockToken[] {
+  const byAddr = new Map(live.map((t) => [t.address.toLowerCase(), t]));
+  for (const raw of snapshot as Raw[]) {
+    try {
+      const t = norm(raw);
+      if (!byAddr.has(t.address.toLowerCase())) {
+        byAddr.set(t.address.toLowerCase(), t);
+      }
+    } catch {}
+  }
+  return [...byAddr.values()];
 }
 
 let cache: { at: number; tokens: StockToken[]; live: boolean } | null = null;
@@ -60,7 +78,8 @@ export async function getTokens(): Promise<{ tokens: StockToken[]; live: boolean
       if (!page) break;
     }
     if (!out.length) throw new Error("empty");
-    cache = { at: Date.now(), tokens: out.map(norm), live: true };
+    const tokens = mergeSnapshot(out.map(norm));
+    cache = { at: Date.now(), tokens, live: true };
   } catch {
     cache = { at: Date.now(), tokens: (snapshot as Raw[]).map(norm), live: false };
   }

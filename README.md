@@ -38,7 +38,7 @@ Open [http://localhost:3000](http://localhost:3000), tick the attestation, and p
 npm run recap -- 0x1879d401b037dd8d424f548a38ab797bba9d304b
 ```
 
-That prints the same recap in the terminal. You should see **Diamond**, **100 days in the market**, **5 names**, best pick **AAPL** at roughly **+13%**, and a **100-day** longest hold on AAPL. The days and P&L move as the chain moves.
+That prints the same recap in the terminal. You should see **Diamond**, **100 days in the market**, **5 names**, best pick **AAPL** with a clearly non-zero approximate P&L, and a **100-day** longest hold on AAPL. The days and P&L move as the chain moves.
 
 ```bash
 cd contracts && forge test
@@ -105,8 +105,8 @@ flowchart TB
 | Token list | All 445 Coinbase tokenized stocks with `multiplier`, `nav_price`, `first_mint_date`. Paginated with `next_page_token`. Falls back to a saved snapshot if the API is down | `src/lib/tokens.ts`, `src/data/tokens-snapshot.json` |
 | Day index | First Base block at or after 00:00 UTC for each day since 12 Aug 2026, found by interpolation search and saved | `src/lib/chain.ts`, `src/data/day-blocks.json` |
 | Snapshots | One Multicall3 `balanceOf` across every token that existed that day, at that day's block | `src/lib/chain.ts` |
-| Prices | Chainlink NAV feed `latestRoundData` where Coinbase lists a feed, then the API's `nav_price`, then GeckoTerminal | `src/lib/prices.ts` |
-| History | Daily closes from the deepest GeckoTerminal pool, used for approximate cost basis | `src/lib/prices.ts` |
+| Prices | Chainlink NAV feed `latestRoundData` where Coinbase lists a feed, then the API's `nav_price`, then the underlying stock's last close (Yahoo) times the share multiplier, then GeckoTerminal | `src/lib/prices.ts` |
+| History | Underlying stock daily closes (Yahoo) times the share multiplier, used for approximate cost basis. DEX history is the fallback | `src/lib/prices.ts` |
 | Recap | Days in, names, best pick, longest hold, tier, one-liner | `src/lib/recap.ts`, `src/lib/tiers.ts`, `src/lib/lines.ts` |
 | Share card | Satori via `next/og`, with Bricolage Grotesque, Instrument Sans, and DM Mono | `src/app/api/card/[address]/route.tsx` |
 | Contract | Soulbound ERC-721, one per address per year, tier stored, on-chain `tokenURI` | `contracts/src/BagbookIssue.sol` |
@@ -125,7 +125,7 @@ The trade-off: a position opened and closed inside one day is invisible. Hold ti
 - **Days in the market**: daily snapshots where the wallet held more than $0.50 of any stock.
 - **The book**: distinct stocks the wallet ever held above $0.50 at a snapshot.
 - **Longest hold**: the longest run of consecutive daily snapshots holding one stock.
-- **Best pick**: highest `(value now + sold value − bought value) / bought value`. A buy or sell is any day-to-day balance change above 0.5%. Smaller changes are treated as accrual: balances creep up as distributions are reinvested, and that is not a purchase. Each change is priced at that day's GeckoTerminal close, or today's price if there is no history. **Approximate.**
+- **Best pick**: highest `(value now + sold value − bought value) / bought value` among historically priced names with a material cost basis (at least $25 or 1% of the book). A buy or sell is any day-to-day balance change above 0.5%. Smaller changes are treated as accrual: balances creep up as distributions are reinvested, and that is not a purchase. Each change is priced at that day's underlying stock close times the multiplier, or a DEX close if Yahoo has no series. **Approximate.**
 - **Multipliers**: shares shown are `tokens × multiplier` from the Coinbase API.
 
 ## Tiers
@@ -192,7 +192,7 @@ Next.js 16, React 19, wagmi 3 with the Coinbase Smart Wallet and injected connec
 ## Known limitations
 
 - Hold time is in whole days. A position opened and closed between two midnights is not seen.
-- P&L is approximate. It uses daily closes from one DEX pool, not your fills, and ignores gas and fees. Names without a pool are priced at today's price, so their P&L reads as zero.
+- P&L is approximate. It uses underlying stock daily closes (and DEX history when that's missing), not your fills, and ignores gas and fees.
 - The free archive endpoints can rate-limit. Failed days carry the previous day forward, and the count is in `meta.snapshotsFailed`. A paid archive RPC in `ARCHIVE_RPC_URLS` fixes this.
 - The demo address `0x1879…304B` is a real public wallet chosen because it held five stocks from late August. It is not affiliated with this project.
 - The leaderboard shows a labelled demo list until the contract is deployed and someone mints.

@@ -1,21 +1,38 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Recap } from "@/lib/recap";
 import { TIER_COLORS, TIER_RULES } from "@/lib/tiers";
-import { date, pct, plural, short, usd } from "@/lib/format";
+import { date, plural, short, usd } from "@/lib/format";
 import { APP_URL } from "@/lib/config";
+import { createSound, type SoundHandle } from "@/lib/sound";
 import { CountUp } from "./CountUp";
 import { MintButton } from "./MintButton";
 
-const DUR = 6500;
+const DUR = 7000;
 const LOADING_TICKERS = ["NVDAc", "AAPLc", "TSLAc", "GOOGLc", "METAc", "MSFTc", "AMZNc", "SPCXc", "MSTRc", "ANTc"];
+const INK = "#141414";
+const CREAM = "#F3F3F1";
 
 export function RecapPlayer({ address, initialBeat = 0, still = false }: { address: string; initialBeat?: number; still?: boolean }) {
   const [recap, setRecap] = useState<Recap | null>(null);
   const [err, setErr] = useState("");
   const [i, setI] = useState(initialBeat);
   const [paused, setPaused] = useState(still);
+  const [muted, setMuted] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const sound = useRef<SoundHandle | null>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    sound.current = createSound();
+    document.documentElement.classList.add("story-lock");
+    return () => {
+      document.documentElement.classList.remove("story-lock");
+      sound.current?.dispose();
+      sound.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -37,25 +54,92 @@ export function RecapPlayer({ address, initialBeat = 0, still = false }: { addre
   const next = useCallback(() => setI((x) => Math.min(n - 1, x + 1)), [n]);
   const prev = useCallback(() => setI((x) => Math.max(0, x - 1)), []);
 
+  const arm = useCallback(() => {
+    if (armed) return;
+    sound.current?.unlock();
+    setArmed(true);
+  }, [armed]);
+
+  const go = useCallback(
+    (dir: 1 | -1) => {
+      arm();
+      if (dir > 0) {
+        sound.current?.whoosh();
+        next();
+      } else {
+        sound.current?.tick();
+        prev();
+      }
+    },
+    [arm, next, prev],
+  );
+
   useEffect(() => {
-    if (!recap || paused || i >= n - 1) return;
-    const t = setTimeout(next, DUR);
+    if (!recap || paused || still || i >= n - 1) return;
+    const t = setTimeout(() => go(1), DUR);
     return () => clearTimeout(t);
-  }, [recap, i, paused, n, next]);
+  }, [recap, i, paused, still, n, go]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") next();
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === " ") setPaused((p) => !p);
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        go(1);
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        go(-1);
+      }
+      if (e.key === " ") {
+        e.preventDefault();
+        arm();
+        setPaused((p) => !p);
+      }
+      if (e.key === "m" || e.key === "M") {
+        const nextMuted = !muted;
+        sound.current?.setMuted(nextMuted);
+        setMuted(nextMuted);
+        if (!nextMuted) arm();
+      }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [next, prev]);
+  }, [go, arm, muted]);
+
+  useEffect(() => {
+    if (!recap) return;
+    const tierPage = recap.names === 0 ? -1 : 5;
+    if (i === tierPage) sound.current?.sting();
+    else if (armed && i > 0) sound.current?.tick();
+  }, [i, recap, armed]);
+
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const nextMuted = !muted;
+    if (!nextMuted) arm();
+    sound.current?.setMuted(nextMuted);
+    setMuted(nextMuted);
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.changedTouches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    e.preventDefault();
+    go(dx < 0 ? 1 : -1);
+  };
 
   if (err)
     return (
-      <div className="stage">
+      <div className="story">
         <div className="loading">
           <div className="display">Hm.</div>
           <p>{err}</p>
@@ -68,7 +152,7 @@ export function RecapPlayer({ address, initialBeat = 0, still = false }: { addre
 
   if (!recap)
     return (
-      <div className="stage">
+      <div className="story">
         <div className="loading">
           <div className="eyebrow">Issue 2026 · {short(address)}</div>
           <div className="display" style={{ margin: "14px 0" }}>
@@ -87,36 +171,65 @@ export function RecapPlayer({ address, initialBeat = 0, still = false }: { addre
     );
 
   const B = beats[i];
+  const tierPage = recap.names === 0 ? -1 : 5;
+
   return (
-    <div className="stage">
+    <div className="story">
       <div className={`rail ${paused ? "paused" : ""}`} style={{ ["--dur" as string]: `${DUR}ms` }}>
         {beats.map((_, k) => (
-          <button key={`${k}-${k === i ? i : ""}`} className={k < i ? "done" : k === i ? (still ? "done" : "on") : ""} onClick={() => setI(k)} aria-label={`Page ${k + 1}`}>
+          <button
+            key={`${k}-${k === i ? i : ""}`}
+            className={k < i ? "done" : k === i ? (still ? "done" : "on") : ""}
+            onClick={() => {
+              arm();
+              sound.current?.tick();
+              setI(k);
+            }}
+            aria-label={`Page ${k + 1}`}
+          >
             <i />
           </button>
         ))}
       </div>
+
       <div
         key={i}
-        className={`beat ${i === 0 ? "cover" : ""}`}
+        className={`beat ${i === 0 ? "cover" : ""} ${i === tierPage ? "tier-reveal" : ""}`}
         style={{ background: B.bg, color: B.fg }}
         onClick={(e) => {
-          const x = e.clientX - (e.currentTarget as HTMLDivElement).getBoundingClientRect().left;
-          if (x < (e.currentTarget as HTMLDivElement).clientWidth * 0.3) prev();
-          else next();
+          const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          go(x < rect.width * 0.28 ? -1 : 1);
         }}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
       >
-        {B.body}
+        {i === tierPage ? <Confetti burst /> : null}
+        <div className="reveal">{B.body}</div>
       </div>
-      <div className="controls">
-        <button className="btn ghost" onClick={prev} disabled={i === 0}>
-          ← Back
+
+      <div className="controls" onClick={(e) => e.stopPropagation()}>
+        <Link className="btn ghost" href="/" aria-label="Back to Bagbook home">
+          Bagbook
+        </Link>
+        <button className="btn ghost" onClick={() => go(-1)} disabled={i === 0} aria-label="Previous page">
+          ←
         </button>
-        <button className="btn ghost" onClick={() => setPaused((p) => !p)}>
+        <button
+          className="btn ghost"
+          onClick={() => {
+            arm();
+            setPaused((p) => !p);
+          }}
+          aria-label={paused ? "Play" : "Pause"}
+        >
           {paused ? "Play" : "Pause"}
         </button>
-        <button className="btn ghost" onClick={next} disabled={i === n - 1}>
+        <button className="btn ghost" onClick={() => go(1)} disabled={i === n - 1} aria-label="Next page">
           Next →
+        </button>
+        <button className={`btn ghost mute ${muted ? "is-muted" : ""}`} onClick={toggleMute} aria-pressed={muted} aria-label={muted ? "Unmute" : "Mute sound"}>
+          {muted ? "Sound off" : "Sound on"}
         </button>
       </div>
     </div>
@@ -136,10 +249,44 @@ function Meta({ r, page }: { r: Recap; page: number }) {
   );
 }
 
+function Confetti({ burst }: { burst?: boolean }) {
+  const bits = useMemo(
+    () =>
+      Array.from({ length: 36 }, (_, n) => ({
+        n,
+        left: (n * 17 + 11) % 100,
+        delay: (n % 12) * 0.05,
+        dur: 1.4 + (n % 7) * 0.12,
+        rot: (n * 47) % 360,
+        color: ["#F5D65A", "#FF3D7F", "#00B3A4", "#1C4BFF", "#FF6A00", "#F3F3F1"][n % 6],
+        w: 6 + (n % 5) * 2,
+        h: 10 + (n % 4) * 3,
+      })),
+    [],
+  );
+  if (!burst) return null;
+  return (
+    <div className="confetti" aria-hidden>
+      {bits.map((b) => (
+        <i
+          key={b.n}
+          style={{
+            left: `${b.left}%`,
+            background: b.color,
+            width: b.w,
+            height: b.h,
+            animationDelay: `${b.delay}s`,
+            animationDuration: `${b.dur}s`,
+            ["--rot" as string]: `${b.rot}deg`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function buildBeats(r: Recap): Beat[] {
-  const ink = "#141414",
-    cream = "#F3F3F1";
-  const shareText = `My Bagbook Issue 2026: ${r.tier}. ${plural(r.daysInMarket, "day")} in tokenized stocks, ${plural(r.names, "name")}${r.diamond ? `, ${r.diamond.holdDays}d on $${r.diamond.ticker}` : ""}. Read yours: @buildonbase`;
+  const shareText = `My Bagbook Issue 2026: ${r.tier}. ${plural(r.daysInMarket, "day")} in tokenized stocks, ${plural(r.names, "name")}${r.diamond ? `, ${r.diamond.holdDays}d on $${r.diamond.ticker}` : ""}. Read yours.`;
   const shareUrl = `${APP_URL}/r/${r.address}`;
   const intent = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
   const top = r.positions.slice(0, 6);
@@ -147,8 +294,8 @@ function buildBeats(r: Recap): Beat[] {
   if (r.names === 0)
     return [
       {
-        bg: "#141414",
-        fg: cream,
+        bg: INK,
+        fg: CREAM,
         body: (
           <>
             <Meta r={r} page={1} />
@@ -168,10 +315,9 @@ function buildBeats(r: Recap): Beat[] {
     ];
 
   return [
-    // 1 — cover
     {
-      bg: ink,
-      fg: cream,
+      bg: INK,
+      fg: CREAM,
       body: (
         <>
           <Meta r={r} page={1} />
@@ -179,7 +325,7 @@ function buildBeats(r: Recap): Beat[] {
           <div className="eyebrow" style={{ color: "#F5D65A" }}>
             The 2026 issue
           </div>
-          <div className="big" style={{ fontSize: "clamp(80px, 21vw, 150px)", marginTop: 8 }}>
+          <div className="big" style={{ fontSize: "clamp(72px, 18vh, 150px)", marginTop: 8 }}>
             Bag
             <br />
             book
@@ -201,10 +347,9 @@ function buildBeats(r: Recap): Beat[] {
         </>
       ),
     },
-    // 2 — hold time (teal)
     {
       bg: "#00B3A4",
-      fg: ink,
+      fg: INK,
       body: (
         <>
           <Meta r={r} page={2} />
@@ -221,20 +366,20 @@ function buildBeats(r: Recap): Beat[] {
         </>
       ),
     },
-    // 3 — the book (cream)
     {
-      bg: cream,
-      fg: ink,
+      bg: CREAM,
+      fg: INK,
       body: (
         <>
           <Meta r={r} page={3} />
-          <div style={{ height: 24 }} />
+          <div style={{ height: 8 }} />
           <div className="eyebrow">The book</div>
-          <div className="big" style={{ fontSize: "clamp(90px, 22vw, 150px)" }}>
+          <div className="big" style={{ fontSize: "clamp(72px, 16vh, 150px)" }}>
             <CountUp to={r.names} />
           </div>
           <p className="sub" style={{ marginTop: 6 }}>
-            {r.names === 1 ? "name" : "names"} held this year · {r.heldNow} still in the bag · {usd(r.bookValueUsd)} today
+            {r.names === 1 ? "name" : "names"} held this year · {r.heldNow} still in the bag ·{" "}
+            <CountUp to={r.bookValueUsd} format={(n) => usd(n)} /> today
           </p>
           <div className="spacer" />
           <div className="list">
@@ -246,10 +391,9 @@ function buildBeats(r: Recap): Beat[] {
         </>
       ),
     },
-    // 4 — best pick (butter)
     {
       bg: "#F5D65A",
-      fg: ink,
+      fg: INK,
       body: (
         <>
           <Meta r={r} page={4} />
@@ -259,21 +403,24 @@ function buildBeats(r: Recap): Beat[] {
           <p className="sub">
             {r.best ? (
               <>
-                {r.best.name.replace(/\.$/, "")}. Roughly <b>{pct(r.best.pnlPct)}</b> on what you put in, counting what you still hold and what you sold.
+                {r.best.name.replace(/\.$/, "")}. Roughly{" "}
+                <b>
+                  <CountUp to={(r.best.pnlPct ?? 0) * 100} format={(n) => `${n >= 0 ? "+" : ""}${n.toFixed(Math.abs(n) < 10 ? 1 : 0)}%`} />
+                </b>{" "}
+                on what you put in, counting what you still hold and what you sold.
               </>
             ) : (
               "Not enough price history to call it yet."
             )}
           </p>
           <div className="spacer" />
-          <span className="pill">Approximate. Priced from daily closes.</span>
+          <span className="pill">Approximate. Priced from daily stock closes.</span>
         </>
       ),
     },
-    // 5 — diamond hands (cobalt)
     {
       bg: "#1C4BFF",
-      fg: cream,
+      fg: CREAM,
       body: (
         <>
           <Meta r={r} page={5} />
@@ -291,40 +438,35 @@ function buildBeats(r: Recap): Beat[] {
         </>
       ),
     },
-    // 6 — personality + tier (tangerine)
     {
-      bg: "#FF6A00",
-      fg: ink,
+      bg: TIER_COLORS[r.tier],
+      fg: r.tier === "Diamond" ? CREAM : INK,
       body: (
         <>
           <Meta r={r} page={6} />
           <div className="spacer" />
           <div className="eyebrow">Who you were in 2026</div>
-          <h2 className="head" style={{ marginTop: 10 }}>
+          <h2 className="head pop-in" style={{ marginTop: 10 }}>
             {r.persona.title}
           </h2>
           <p className="sub" style={{ fontSize: 21 }}>
             {r.persona.line}
           </p>
           <div className="spacer" />
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span
-              className="tier"
-              style={{ background: TIER_COLORS[r.tier], color: r.tier === "Diamond" ? cream : ink, fontSize: 22, padding: "8px 18px", transform: "rotate(-3deg)" }}
-            >
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <span className="tier drop-in" style={{ background: r.tier === "Diamond" ? CREAM : INK, color: r.tier === "Diamond" ? "#1C4BFF" : CREAM, fontSize: 28, padding: "10px 22px", borderColor: "currentColor" }}>
               {r.tier}
             </span>
-            <span className="small" style={{ opacity: 0.9 }}>
+            <span className="small" style={{ opacity: 0.9, maxWidth: "28ch" }}>
               {TIER_RULES[r.tier]}
             </span>
           </div>
         </>
       ),
     },
-    // 7 — mint CTA (pink)
     {
       bg: "#FF3D7F",
-      fg: ink,
+      fg: INK,
       body: (
         <>
           <Meta r={r} page={7} />
