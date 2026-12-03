@@ -15,7 +15,8 @@ export function Footer() {
           <li>Coinbase Tokenized Stocks API: token list, multipliers, NAV</li>
           <li>Base mainnet RPC: balances via Multicall3 (daily archive snapshots)</li>
           <li>Chainlink NAV feeds on Base: current prices</li>
-          <li>GeckoTerminal: DEX prices + daily closes</li>
+          <li>Yahoo Finance daily closes × share multiplier: P&amp;L history</li>
+          <li>GeckoTerminal: DEX fallback prices</li>
         </ul>
       </div>
       <div>

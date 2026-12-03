@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getBoard } from "@/lib/leaderboard";
-import { TIERS, TIER_COLORS, TIER_RULES } from "@/lib/tiers";
+import { TIERS, TIER_COLORS, TIER_RULES, tierInk } from "@/lib/tiers";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Holder club · Bagbook" };
@@ -22,7 +22,7 @@ export default async function Club() {
         {[...TIERS].reverse().map((t) => {
           const members = board.rows.filter((r) => r.tier === t);
           return (
-            <div key={t} className="card" style={{ background: TIER_COLORS[t], color: t === "Diamond" ? "var(--cream)" : "var(--ink)", minHeight: 300 }}>
+            <div key={t} className="card" style={{ background: TIER_COLORS[t], color: tierInk(t), minHeight: 300 }}>
               <div className="eyebrow">{members.length} members</div>
               <h4 style={{ fontSize: 40, margin: "8px 0" }}>{t}</h4>
               <p>{TIER_RULES[t]}</p>

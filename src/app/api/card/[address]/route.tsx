@@ -9,24 +9,45 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 const C = {
-  paper: "#F4F1E8",
-  ink: "#141414",
-  cream: "#F3F3F1",
-  cobalt: "#1C4BFF",
-  butter: "#F5D65A",
-  pink: "#FF3D7F",
-  tangerine: "#FF6A00",
-  teal: "#00B3A4",
-  frame: "#151515",
+  void: "#07070C",
+  ink: "#F4F0E8",
+  muted: "rgba(244,240,232,0.7)",
+  gold: "#F5C15A",
+  cyan: "#3EE8FF",
+  ember: "#FF5A2A",
+  violet: "#8B5CFF",
+  magenta: "#FF3CAD",
 };
 
-function Stat({ label, value, sub, bg, fg = C.ink }: { label: string; value: string; sub?: string; bg: string; fg?: string }) {
+function Corner({ top, left, right, bottom }: { top?: number; left?: number; right?: number; bottom?: number }) {
+  const pos: Record<string, number | string> = { position: "absolute", display: "flex", width: 46, height: 46, borderColor: C.gold, borderStyle: "solid" };
+  if (top != null) { pos.top = top; pos.borderTopWidth = 3; } else pos.borderTopWidth = 0;
+  if (bottom != null) { pos.bottom = bottom; pos.borderBottomWidth = 3; } else pos.borderBottomWidth = 0;
+  if (left != null) { pos.left = left; pos.borderLeftWidth = 3; } else pos.borderLeftWidth = 0;
+  if (right != null) { pos.right = right; pos.borderRightWidth = 3; } else pos.borderRightWidth = 0;
+  return <div style={pos} />;
+}
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", background: bg, color: fg, borderRadius: 28, padding: "26px 30px", width: 428, height: 250 }}>
-      <div style={{ display: "flex", fontFamily: "DMMono", fontSize: 24, letterSpacing: 2, textTransform: "uppercase" }}>{label}</div>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        background: "rgba(7,7,12,0.55)",
+        border: "1px solid rgba(245,193,90,0.28)",
+        borderRadius: 18,
+        padding: "16px 18px",
+        width: 430,
+        height: 138,
+        color: C.ink,
+      }}
+    >
+      <div style={{ display: "flex", fontFamily: "DMMono", fontSize: 18, letterSpacing: 2, textTransform: "uppercase", color: C.gold }}>{label}</div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", fontFamily: "Bricolage", fontWeight: 800, fontSize: 88, lineHeight: 1, letterSpacing: -2 }}>{value}</div>
-        {sub ? <div style={{ display: "flex", fontFamily: "DMMono", fontSize: 24, marginTop: 8 }}>{sub}</div> : null}
+        <div style={{ display: "flex", fontFamily: "Bricolage", fontWeight: 800, fontSize: 64, lineHeight: 1, letterSpacing: -2 }}>{value}</div>
+        {sub ? <div style={{ display: "flex", fontFamily: "DMMono", fontSize: 18, marginTop: 4, color: C.muted }}>{sub}</div> : null}
       </div>
     </div>
   );
@@ -43,60 +64,170 @@ export async function GET(req: Request, ctx: { params: Promise<{ address: string
   }
   const tierColor = TIER_COLORS[r.tier];
   const download = new URL(req.url).searchParams.has("download");
+  const serial = `NO. ${r.address.slice(2, 6).toUpperCase()}–${r.address.slice(-4).toUpperCase()}`;
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: C.frame, padding: 44 }}>
-        <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", background: C.paper, borderRadius: 44, padding: 56, color: C.ink, fontFamily: "Instrument" }}>
-          {/* masthead */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderBottom: `4px solid ${C.ink}`, paddingBottom: 22 }}>
-            <div style={{ display: "flex", fontFamily: "Bricolage", fontWeight: 800, fontSize: 104, letterSpacing: -4, lineHeight: 0.9 }}>Bagbook</div>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", fontFamily: "DMMono", fontSize: 26 }}>
-              <div style={{ display: "flex" }}>ISSUE 2026</div>
-              <div style={{ display: "flex" }}>{short(r.address)}</div>
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          background: `linear-gradient(135deg, ${C.gold} 0%, ${C.cyan} 22%, ${C.violet} 48%, ${C.magenta} 74%, ${C.gold} 100%)`,
+          padding: 18,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            width: "100%",
+            height: "100%",
+            background: C.void,
+            borderRadius: 28,
+            padding: 8,
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              width: "100%",
+              height: "100%",
+              background: "linear-gradient(180deg, #1A1430 0%, #0A0A14 42%, #120C1C 100%)",
+              borderRadius: 22,
+              border: `2px solid ${C.gold}`,
+              padding: "44px 44px 32px",
+              color: C.ink,
+              fontFamily: "Instrument",
+              position: "relative",
+              overflow: "hidden",
+            }}
+          >
+            <Corner top={22} left={22} />
+            <Corner top={22} right={22} />
+            <Corner bottom={22} left={22} />
+            <Corner bottom={22} right={22} />
+
+            {/* foil bands (satori-safe stacked gradients) */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                display: "flex",
+                opacity: 0.22,
+                backgroundImage: `repeating-linear-gradient(118deg, rgba(62,232,255,0) 0 18px, rgba(62,232,255,0.55) 24px, rgba(245,193,90,0.5) 32px, rgba(255,60,173,0.4) 40px, rgba(139,92,255,0.5) 48px, rgba(62,232,255,0) 58px)`,
+              }}
+            />
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", position: "relative" }}>
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", fontFamily: "DMMono", fontSize: 20, letterSpacing: 5, color: C.gold }}>RARE · COLLECTIBLE</div>
+                <div style={{ display: "flex", fontFamily: "Bricolage", fontWeight: 800, fontSize: 84, letterSpacing: -4, lineHeight: 0.9, marginTop: 4 }}>Bagbook</div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", fontFamily: "DMMono", fontSize: 22, color: C.cyan }}>
+                <div style={{ display: "flex" }}>ISSUE 2026</div>
+                <div style={{ display: "flex", marginTop: 6, color: C.gold }}>{serial}</div>
+              </div>
             </div>
-          </div>
 
-          {/* tier + persona */}
-          <div style={{ display: "flex", alignItems: "center", marginTop: 34, gap: 26 }}>
-            <div style={{ display: "flex", background: tierColor, color: r.tier === "Diamond" ? C.cream : C.ink, borderRadius: 999, padding: "14px 34px", fontFamily: "Bricolage", fontWeight: 800, fontSize: 56, transform: "rotate(-3deg)" }}>
-              {r.tier}
-            </div>
-            <div style={{ display: "flex", fontFamily: "Bricolage", fontWeight: 600, fontSize: 44, letterSpacing: -1 }}>{r.persona.title}</div>
-          </div>
-          <div style={{ display: "flex", fontSize: 32, lineHeight: 1.3, marginTop: 22, maxWidth: 900 }}>{r.persona.line}</div>
-
-          {/* stats */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 24, marginTop: 36 }}>
-            <Stat label="Days in the market" value={String(r.daysInMarket)} sub={`since ${date(r.firstHold)}`} bg={C.teal} />
-            <Stat label="The book" value={`${r.names}`} sub={`${r.names === 1 ? "name" : "names"} held · ${r.heldNow} now`} bg={C.cream} />
-            <Stat label="Best pick" value={r.best ? r.best.ticker : "—"} sub={r.best ? `${pct(r.best.pnlPct)} approx.` : undefined} bg={C.butter} />
-            <Stat label="Diamond hands" value={`${r.diamond?.holdDays ?? 0}d`} sub={r.diamond ? `${r.diamond.ticker}, longest hold` : undefined} bg={C.cobalt} fg={C.cream} />
-          </div>
-
-          {/* the bag */}
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 34 }}>
-            <div style={{ display: "flex", fontFamily: "DMMono", fontSize: 22, letterSpacing: 2 }}>IN THE BAG</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 14 }}>
-              {r.positions.slice(0, 9).map((p, k) => (
-                <div
-                  key={p.symbol}
-                  style={{ display: "flex", border: `3px solid ${C.ink}`, borderRadius: 999, padding: "8px 20px", fontFamily: "Bricolage", fontWeight: 800, fontSize: 30, background: k === 0 ? C.ink : "transparent", color: k === 0 ? C.paper : C.ink }}
-                >
-                  {p.ticker}
+            {/* art window */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                marginTop: 28,
+                height: 400,
+                borderRadius: 24,
+                border: `2px solid ${tierColor}`,
+                background: `linear-gradient(160deg, ${tierColor} 0%, #1A1430 42%, #0A0A14 100%)`,
+                padding: "28px 32px",
+                position: "relative",
+                overflow: "hidden",
+                boxShadow: `0 0 40px ${tierColor}66`,
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  right: -20,
+                  top: 10,
+                  display: "flex",
+                  fontFamily: "Bricolage",
+                  fontWeight: 800,
+                  fontSize: 240,
+                  letterSpacing: -8,
+                  color: "rgba(255,255,255,0.1)",
+                  lineHeight: 1,
+                }}
+              >
+                {r.tier}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignSelf: "flex-start",
+                  background: C.void,
+                  color: C.ink,
+                  borderRadius: 999,
+                  padding: "8px 22px",
+                  fontFamily: "Bricolage",
+                  fontWeight: 800,
+                  fontSize: 36,
+                  border: `2px solid ${C.gold}`,
+                }}
+              >
+                {r.tier}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", position: "relative" }}>
+                <div style={{ display: "flex", fontFamily: "Bricolage", fontWeight: 800, fontSize: 64, letterSpacing: -2, lineHeight: 0.95, color: C.ink }}>
+                  {r.persona.title}
                 </div>
-              ))}
-              {r.positions.length > 9 ? (
-                <div style={{ display: "flex", padding: "8px 12px", fontFamily: "DMMono", fontSize: 26 }}>+{r.positions.length - 9}</div>
-              ) : null}
+                <div style={{ display: "flex", fontSize: 26, lineHeight: 1.25, marginTop: 10, color: "rgba(244,240,232,0.88)", maxWidth: 860 }}>
+                  {r.persona.line}
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* footer */}
-          <div style={{ display: "flex", flex: 1 }} />
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: `4px solid ${C.ink}`, paddingTop: 20, fontFamily: "DMMono", fontSize: 22 }}>
-            <div style={{ display: "flex" }}>Read onchain on Base · bagbook</div>
-            <div style={{ display: "flex", background: C.pink, color: C.ink, borderRadius: 999, padding: "6px 18px", whiteSpace: "nowrap" }}>Not financial advice</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 24 }}>
+              <Stat label="Days in" value={String(r.daysInMarket)} sub={`since ${date(r.firstHold)}`} />
+              <Stat label="The book" value={`${r.names}`} sub={`${r.names === 1 ? "name" : "names"} · ${r.heldNow} now`} />
+              <Stat label="Best pick" value={r.best ? r.best.ticker : "—"} sub={r.best ? `${pct(r.best.pnlPct)} approx.` : undefined} />
+              <Stat label="Diamond hands" value={`${r.diamond?.holdDays ?? 0}d`} sub={r.diamond ? `${r.diamond.ticker} longest hold` : undefined} />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", marginTop: 22 }}>
+              <div style={{ display: "flex", fontFamily: "DMMono", fontSize: 18, letterSpacing: 3, color: C.gold }}>IN THE BAG</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 10 }}>
+                {r.positions.slice(0, 9).map((p, k) => (
+                  <div
+                    key={p.symbol}
+                    style={{
+                      display: "flex",
+                      border: `1px solid ${k === 0 ? C.gold : "rgba(244,240,232,0.2)"}`,
+                      borderRadius: 999,
+                      padding: "6px 16px",
+                      fontFamily: "Bricolage",
+                      fontWeight: 800,
+                      fontSize: 26,
+                      background: k === 0 ? C.gold : "rgba(255,255,255,0.05)",
+                      color: k === 0 ? C.void : C.ink,
+                    }}
+                  >
+                    {p.ticker}
+                  </div>
+                ))}
+                {r.positions.length > 9 ? (
+                  <div style={{ display: "flex", padding: "8px 12px", fontFamily: "DMMono", fontSize: 22, color: C.muted }}>+{r.positions.length - 9}</div>
+                ) : null}
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flex: 1, minHeight: 12 }} />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(245,193,90,0.4)", paddingTop: 16, fontFamily: "DMMono", fontSize: 18 }}>
+              <div style={{ display: "flex", color: C.cyan }}>{short(r.address)} · Soulbound · Base</div>
+              <div style={{ display: "flex", background: C.gold, color: C.void, borderRadius: 999, padding: "6px 14px", whiteSpace: "nowrap" }}>Not financial advice</div>
+            </div>
           </div>
         </div>
       </div>

@@ -50,3 +50,5 @@ contracts/broadcast/
 # local
 AGENTS.md
 CLAUDE.md
+
+shots/_video-tmp/

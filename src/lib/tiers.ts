@@ -9,11 +9,17 @@ export const TIER_RULES: Record<Tier, string> = {
 };
 
 export const TIER_COLORS: Record<Tier, string> = {
-  Scout: "#00B3A4",
-  Steward: "#F5D65A",
-  Clutch: "#FF6A00",
-  Diamond: "#1C4BFF",
+  Scout: "#3EE8FF",
+  Steward: "#F5C15A",
+  Clutch: "#FF5A2A",
+  Diamond: "#8B5CFF",
 };
+
+/** Text on a tier fill: light on Diamond/Clutch, ink on the brighter ones. */
+export function tierInk(tier: Tier): string {
+  return tier === "Diamond" || tier === "Clutch" ? "#F4F0E8" : "#07070C";
+}
+
 
 /** Tier from longest single hold (days) and number of names ever held. */
 export function tierFor(longestHoldDays: number, names: number): { tier: Tier; index: number } {

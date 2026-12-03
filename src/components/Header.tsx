@@ -8,7 +8,7 @@ export function Header() {
       </Link>
       <nav className="nav">
         <Link href="/leaderboard">Leaderboard</Link>
-        <Link href="/club">Holder club</Link>
+        <Link href="/club">Club</Link>
         <span className="chip solid">Issue 2026</span>
       </nav>
     </header>

@@ -15,14 +15,14 @@ export const DEMO_ADDRESS = "0x1879d401b037dd8d424f548a38ab797bba9d304b" as cons
  */
 export const BUILDER_CODE = process.env.NEXT_PUBLIC_BUILDER_CODE || "bagbook";
 
-/** Deployed BagbookIssue contract. Empty until deployed (see DEPLOY.md). */
-export const BAGBOOK_ADDRESS = (process.env.NEXT_PUBLIC_BAGBOOK_ADDRESS || "") as `0x${string}` | "";
+/** Deployed BagbookIssue contract on Base mainnet. */
+export const BAGBOOK_ADDRESS = (process.env.NEXT_PUBLIC_BAGBOOK_ADDRESS || "0xaac6b8951d3e83b986be91c1fd8a9d3010f76675") as `0x${string}`;
 
-/** 8453 = Base mainnet, 84532 = Base Sepolia. Defaults to Sepolia until a mainnet deploy. */
-export const BAGBOOK_CHAIN_ID = Number(process.env.NEXT_PUBLIC_BAGBOOK_CHAIN_ID || 84532);
+/** 8453 = Base mainnet, 84532 = Base Sepolia. */
+export const BAGBOOK_CHAIN_ID = Number(process.env.NEXT_PUBLIC_BAGBOOK_CHAIN_ID || 8453);
 
 /** Block the contract was deployed at (speeds up the leaderboard event scan). */
-export const BAGBOOK_DEPLOY_BLOCK = BigInt(process.env.NEXT_PUBLIC_BAGBOOK_DEPLOY_BLOCK || 0);
+export const BAGBOOK_DEPLOY_BLOCK = BigInt(process.env.NEXT_PUBLIC_BAGBOOK_DEPLOY_BLOCK || 65534108);
 
 export const ISSUE_YEAR = 2026;
 

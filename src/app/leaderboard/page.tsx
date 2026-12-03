@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getBoard } from "@/lib/leaderboard";
-import { TIER_COLORS, type Tier } from "@/lib/tiers";
+import { TIER_COLORS, tierInk, type Tier } from "@/lib/tiers";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Leaderboard · Bagbook" };
@@ -35,7 +35,7 @@ export default async function Leaderboard() {
               <td>{r.rank}</td>
               <td className="mono">{r.address ? <Link href={`/r/${r.address}`}>{r.who}</Link> : r.who}</td>
               <td>
-                <span className="tier" style={{ background: TIER_COLORS[r.tier as Tier], color: r.tier === "Diamond" ? "var(--cream)" : "var(--ink)" }}>
+                <span className="tier" style={{ background: TIER_COLORS[r.tier as Tier], color: tierInk(r.tier as Tier) }}>
                   {r.tier}
                 </span>
               </td>

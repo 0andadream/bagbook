@@ -71,13 +71,13 @@ Bagbook reads one wallet's balance in every listed tokenized stock, every day si
 
 | Page | Colour | What it says |
 | --- | --- | --- |
-| 1. The cover | ink | Issue 2026, the address, the first day it held a stock |
-| 2. Time in | teal | Days with at least one stock in the wallet |
-| 3. The book | cream | How many names, how many still held, value today |
-| 4. Best pick | butter | The name with the best approximate return |
-| 5. Diamond hands | cobalt | The longest unbroken hold of one name |
-| 6. Who you are | tangerine | A one-liner and a tier |
-| 7. Mint it | pink | Mint the soulbound issue, download the card, share |
+| 1. The cover | aurora | Issue 2026, the address, the first day it held a stock |
+| 2. Time in | cyan | Days with at least one stock in the wallet |
+| 3. The book | gold | How many names, how many still held, value today |
+| 4. Best pick | gold | The name with the best approximate return |
+| 5. Diamond hands | violet | The longest unbroken hold of one name |
+| 6. The issue | holographic card | A collectible-style card, a one-liner, and a tier |
+| 7. Mint it | ember | Mint the soulbound issue, download the card, share |
 
 > Same wallet, same chain, same answer. The one-liner is a template, not a model.
 
