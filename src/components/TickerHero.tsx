@@ -125,20 +125,31 @@ export function TickerHero() {
             return { tok, px: w * 0.5 + x * s * w * 0.38, py: h * 0.48 + y * s * h * 0.38, s, z };
           })
           .sort((a, b) => a.z - b.z);
+        const copy = document.querySelector("[data-hero-copy]");
+        let keep: { x: number; y: number; w: number; h: number } | null = null;
+        if (copy) {
+          const wr = wrapEl.getBoundingClientRect();
+          const cr = copy.getBoundingClientRect();
+          const pxPad = 20;
+          const pyPad = 16;
+          keep = { x: cr.left - wr.left - pxPad, y: cr.top - wr.top - pyPad, w: cr.width + pxPad * 2, h: cr.height + pyPad * 2 };
+        }
         for (const o of ordered) {
           let { px, py } = o;
-          if (w < 800) {
-            if (py < h * 0.5 && py > h * 0.08) py = py < h * 0.29 ? h * 0.06 : h * 0.62;
-          } else if (px < w * 0.52 && py > h * 0.14 && py < h * 0.78) {
-            const up = py - h * 0.14;
-            const down = h * 0.78 - py;
-            const right = w * 0.52 - px;
-            if (right <= up && right <= down) px = w * 0.58 + (o.z * 20);
-            else if (up < down) py = h * 0.1;
-            else py = h * 0.82;
-          }
           const tw = 86 * o.s;
           const th = 36 * o.s;
+          const hits = (x: number, y: number) =>
+            !!keep && x + tw / 2 > keep.x && x - tw / 2 < keep.x + keep.w && y + th / 2 > keep.y && y - th / 2 < keep.y + keep.h;
+          if (hits(px, py) && keep) {
+            const rightX = keep.x + keep.w + tw / 2 + 10;
+            const upY = keep.y - th / 2 - 10;
+            const downY = keep.y + keep.h + th / 2 + 10;
+            if (rightX < w - tw / 2 - 8 && !hits(rightX, py)) px = rightX;
+            else if (upY > th / 2 + 8 && !hits(px, upY)) py = upY;
+            else if (downY < h - th / 2 - 8 && !hits(px, downY)) py = downY;
+            else continue;
+          }
+          if (hits(px, py)) continue;
           ctx.save();
           ctx.translate(px, py);
           ctx.globalAlpha = Math.max(0.28, Math.min(0.95, 0.35 + o.s * 0.6));

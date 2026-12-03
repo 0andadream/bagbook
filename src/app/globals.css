@@ -110,7 +110,31 @@ header.top {
 .btn.pink { background: var(--magenta); color: #fff; border-color: transparent; box-shadow: 0 0 28px rgba(255, 60, 173, 0.4); }
 .btn.butter { background: var(--gold); color: #07070c; }
 .btn.cream { background: var(--cream); color: #07070c; border-color: transparent; box-shadow: none; }
-.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; box-shadow: none; }
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 1;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+  box-shadow: none;
+  background: rgba(244, 240, 232, 0.07);
+  color: rgba(244, 240, 232, 0.42);
+  border-color: rgba(244, 240, 232, 0.2);
+}
+.btn.ghost:disabled,
+.btn.ghost:disabled:hover {
+  background: rgba(8, 8, 16, 0.35);
+  color: rgba(244, 240, 232, 0.34);
+  border-color: rgba(244, 240, 232, 0.14);
+  box-shadow: none;
+}
+.btn.cream:disabled,
+.btn.butter:disabled,
+.btn.pink:disabled {
+  background: rgba(244, 240, 232, 0.07);
+  color: rgba(244, 240, 232, 0.42);
+  border-color: rgba(244, 240, 232, 0.2);
+}
 
 /* landing hero */
 .home { position: relative; }
@@ -578,15 +602,23 @@ html.story-lock, html.story-lock body { overflow: hidden; height: 100%; overscro
   box-shadow: 0 0 24px color-mix(in srgb, var(--tier) 55%, transparent);
   transform: rotate(-3deg);
 }
+.holo-copy {
+  margin-top: 16px;
+  background: rgba(7, 7, 12, 0.62);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 14px 16px 16px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
 .holo-title {
   font-family: var(--display);
   font-weight: 800;
   font-size: clamp(32px, 8vw, 44px);
   letter-spacing: -0.04em;
   line-height: 0.95;
-  margin: 18px 0 8px;
+  margin: 0 0 8px;
 }
-.holo-line { margin: 0; color: var(--muted); font-size: 15px; }
+.holo-line { margin: 0; color: rgba(244, 240, 232, 0.88); font-size: 15px; }
 .holo-stats {
   margin-top: auto;
   display: grid;
@@ -594,12 +626,17 @@ html.story-lock, html.story-lock body { overflow: hidden; height: 100%; overscro
   gap: 4px 8px;
   align-items: baseline;
   font-size: 12px;
-  color: var(--muted);
+  color: rgba(244, 240, 232, 0.72);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  background: rgba(7, 7, 12, 0.66);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 12px 14px 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
 }
 .holo-stats b { font-family: var(--display); font-size: 28px; color: var(--ink); letter-spacing: -0.04em; }
-.holo-serial { margin-top: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--gold); }
+.holo-serial { margin-top: 10px; padding: 0 4px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--gold); }
 
 /* loading */
 .loading { max-width: 640px; margin: 18vh auto; padding: 24px; text-align: left; }

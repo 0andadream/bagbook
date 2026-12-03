@@ -70,8 +70,10 @@ export function HoloCard({
             <span>ISSUE 2026</span>
           </div>
           <div className="holo-tier">{tier}</div>
-          <h2 className="holo-title">{title}</h2>
-          <p className="holo-line">{line}</p>
+          <div className="holo-copy">
+            <h2 className="holo-title">{title}</h2>
+            <p className="holo-line">{line}</p>
+          </div>
           <div className="holo-stats">
             <b>{days}</b>
             <span>days in</span>

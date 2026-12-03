@@ -19,7 +19,7 @@ export default function Home() {
         <TickerHero />
         <div className="hero-veil" aria-hidden />
         <div className="wrap hero">
-          <div>
+          <div data-hero-copy>
             <div className="masthead">
               <span className="chip solid">ISSUE 2026</span>
               <span className="chip">Coinbase tokenized stocks · Base</span>
