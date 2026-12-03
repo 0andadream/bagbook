@@ -10,7 +10,9 @@
     "recap": "tsx scripts/recap-cli.ts",
     "seed:days": "tsx scripts/seed-day-blocks.ts",
     "shots": "node scripts/shots.mjs",
-    "test:contracts": "cd contracts && forge test"
+    "test:contracts": "cd contracts && forge test",
+    "build:bytecode": "cd contracts && forge build && python3 ../scripts/export-bytecode.py",
+    "test:deploy-data": "tsx scripts/test-deploy-data.ts"
   },
   "dependencies": {
     "@coinbase/wallet-sdk": "^4.4.0",
