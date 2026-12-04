@@ -245,7 +245,7 @@ export function buildSlides(r: Recap, ui: { end: ReactNode; emptyEnd: ReactNode 
         <div className="gw-decor">
           <Tile x="60%" y="63%" s={28} r={14} c={C.pink} d={100} />
           <Tile x="10%" y="76%" s={15} r={-12} c={C.blue} d={260} kind="slide" />
-          <Tile x="84%" y="54%" s={9} r={24} c={C.ink} d={420} kind="drop" />
+          <Tile x="40%" y="84%" s={9} r={24} c={C.ink} d={420} kind="drop" />
         </div>
         <div className="gw-copy">
           <div className="gw-label">BAGBOOK · ONCHAIN STOCKS ON BASE</div>
