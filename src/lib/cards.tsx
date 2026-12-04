@@ -214,8 +214,6 @@ function Poster({ r, theme }: { r: Recap; theme: Theme }) {
     ["TIER", r.tier],
   ];
   return D({ width: "100%", height: "100%", background: bg, color: fg, padding: 64, flexDirection: "column", position: "relative", overflow: "hidden" }, [
-    <div key="t1" style={{ display: "flex", position: "absolute", right: 70, top: 600, width: 190, height: 190, borderRadius: 56, background: TIER_COLORS[r.tier], transform: "rotate(14deg)", boxShadow: `14px 14px 0 ${INK}` }} />,
-    <div key="t2" style={{ display: "flex", position: "absolute", right: 250, top: 560, width: 64, height: 64, borderRadius: 22, background: INK, transform: "rotate(-18deg)" }} />,
     D({ justifyContent: "space-between", key: "h" } as CSSProperties, [
       <div key="a" style={{ display: "flex", ...mono(24) }}>BAGBOOK · ISSUE 2026</div>,
       <div key="b" style={{ display: "flex", ...mono(24) }}>{r.basename ?? short(r.address)}</div>,

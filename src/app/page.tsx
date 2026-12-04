@@ -57,9 +57,6 @@ export default function Home() {
             <span>26</span>
           </span>
           <span className="lp-ready">Your bag&apos;s year is ready.</span>
-          <i className="lp-t a" />
-          <i className="lp-t b" />
-          <i className="lp-t c" />
           <span className="lp-tap">PLAY THE DEMO →</span>
         </Link>
       </section>

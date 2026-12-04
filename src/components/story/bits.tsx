@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { avatarCells } from "@/lib/story";
 
 /** 0 = teaser, 1 = number, 2 = payoff. Still renders read 2. */
@@ -32,18 +32,6 @@ export function Count({ to, format = (v) => Math.round(v).toLocaleString("en-US"
     last.current = s;
   }, [s, onTick]);
   return <>{s}</>;
-}
-
-/** A tilted rounded square with a hard offset shadow, the deck's main decoration. */
-export function Tile({ x, y, s, r, c, d = 0, kind = "pop", children, style }: { x: string; y: string; s: number; r: number; c: string; d?: number; kind?: "pop" | "slide" | "drop"; children?: ReactNode; style?: CSSProperties }) {
-  return (
-    <span
-      className={`gw-tile gw-${kind}`}
-      style={{ left: x, top: y, width: `${s}cqw`, height: `${s}cqw`, background: c, ["--r" as string]: `${r}deg`, animationDelay: `${d}ms`, ...style }}
-    >
-      {children}
-    </span>
-  );
 }
 
 export function Avatar({ address, size = 30 }: { address: string; size?: number }) {

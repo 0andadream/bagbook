@@ -4,7 +4,7 @@ import type { Recap } from "@/lib/recap";
 import { TIER_COLORS, TIER_RULES, tierInk } from "@/lib/tiers";
 import { usd } from "@/lib/format";
 import { PALETTE, composition, dayLabel, displayName, heatmap, pctText, presence, recentDays, roast, short, type Swatch } from "@/lib/story";
-import { Avatar, Count, Sparkle, Tile, usePhase } from "./bits";
+import { Avatar, Count, Sparkle, usePhase } from "./bits";
 
 export type SlideDef = { id: string; swatch: Swatch; ms: number; sting?: boolean; node: ReactNode };
 
@@ -242,11 +242,6 @@ export function buildSlides(r: Recap, ui: { end: ReactNode; emptyEnd: ReactNode 
     ms: 0,
     node: (
       <div className="gw-beat gw-cover">
-        <div className="gw-decor">
-          <Tile x="60%" y="63%" s={28} r={14} c={C.pink} d={100} />
-          <Tile x="10%" y="76%" s={15} r={-12} c={C.blue} d={260} kind="slide" />
-          <Tile x="40%" y="84%" s={9} r={24} c={C.ink} d={420} kind="drop" />
-        </div>
         <div className="gw-copy">
           <div className="gw-label">BAGBOOK · ONCHAIN STOCKS ON BASE</div>
           <div className="gw-yr">
@@ -276,7 +271,6 @@ export function buildSlides(r: Recap, ui: { end: ReactNode; emptyEnd: ReactNode 
           hero={<Count to={0} />}
           heroLen={1}
           payoff="tokenized stocks. Blank pages. Every bag starts somewhere."
-          decor={<Tile x="66%" y="58%" s={24} r={-8} c={C.pink} kind="drop" />}
           foot="DAILY 00:00 UTC SNAPSHOTS · BASE"
         />
       ),
@@ -295,7 +289,6 @@ export function buildSlides(r: Recap, ui: { end: ReactNode; emptyEnd: ReactNode 
           <span className="gw-avatar-tile gw-pop" style={{ ["--r" as string]: "-8deg" }}>
             <Avatar address={r.address} size={34} />
           </span>
-          <Tile x="70%" y="62%" s={12} r={18} c={C.lime} d={300} />
         </div>
         <div className="gw-copy gw-hello">
           <div className="gw-label">HELLO</div>
@@ -322,7 +315,6 @@ export function buildSlides(r: Recap, ui: { end: ReactNode; emptyEnd: ReactNode 
         heroLen={String(r.daysInMarket).length}
         payoff={`days. Longest run: ${r.streak.days} in a row.`}
         visual={<Squares days={recentDays(r, 12)} />}
-        decor={<Tile x="74%" y="50%" s={14} r={12} c={C.lime} d={200} />}
         foot={
           <>
             <span>SINCE {dayLabel(r.firstHold)}</span>
@@ -348,7 +340,6 @@ export function buildSlides(r: Recap, ui: { end: ReactNode; emptyEnd: ReactNode 
           heroLen={String(d.holdDays).length}
           payoff={d.holdingNow ? "days straight. Still holding." : "days straight. No flinch."}
           visual={<Stack r={r} />}
-          decor={<Tile x="74%" y="44%" s={14} r={-14} c={C.ink} d={200} kind="slide" />}
           foot={<span>LONGEST UNBROKEN DAILY RUN</span>}
         />
       ),
@@ -392,7 +383,6 @@ export function buildSlides(r: Recap, ui: { end: ReactNode; emptyEnd: ReactNode 
           word
           payoff={`${m.moves} moves in ${m.short}. Peak bag energy.`}
           visual={<Months r={r} />}
-          decor={<Tile x="78%" y="44%" s={11} r={-18} c={C.lime} d={160} />}
           foot={<span>MONTHS IN UTC</span>}
         />
       ),
@@ -434,12 +424,6 @@ export function buildSlides(r: Recap, ui: { end: ReactNode; emptyEnd: ReactNode 
           hero={<Count to={w.pnlPct! * 100} format={plus} />}
           heroLen={plus(w.pnlPct! * 100).length}
           payoff={roast(w, r.address)}
-          decor={
-            <>
-              <Tile x="62%" y="62%" s={22} r={-24} c={C.pink} d={150} kind="drop" />
-              <Tile x="82%" y="74%" s={9} r={30} c={C.ink} d={320} kind="drop" />
-            </>
-          }
           foot={<span>APPROX. FROM DAILY CLOSES</span>}
         />
       ),

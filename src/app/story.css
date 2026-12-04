@@ -69,15 +69,9 @@
 @keyframes gw-hero { from { opacity: 0; transform: translateY(6cqw) scale(.92) } to { opacity: 1; transform: none } }
 .gw-rise { animation: gw-rise .5s .15s cubic-bezier(.2,.8,.2,1) both; }
 
-/* tiles */
-.gw-tile { position: absolute; display: block; border-radius: 22%; transform: rotate(var(--r)); box-shadow: 1.2cqw 1.2cqw 0 #0B0B0B; }
-.gw-card[data-sw="black"] .gw-tile { box-shadow: 1.2cqw 1.2cqw 0 #ffffff22; }
+/* pop used by avatar + streak squares */
 .gw-pop { animation: gw-pop .7s cubic-bezier(.2,1.6,.4,1) both; }
-.gw-slide-in, .gw-tile.gw-slide { animation: gw-slidein .8s cubic-bezier(.2,1.2,.3,1) both; }
-.gw-drop { animation: gw-drop .9s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes gw-pop { from { opacity: 0; transform: rotate(calc(var(--r) - 40deg)) scale(.2) } to { opacity: 1; transform: rotate(var(--r)) scale(1) } }
-@keyframes gw-slidein { from { opacity: 0; transform: translateX(-60cqw) rotate(calc(var(--r) - 90deg)) } to { opacity: 1; transform: rotate(var(--r)) } }
-@keyframes gw-drop { from { opacity: 0; transform: translateY(-70cqw) rotate(calc(var(--r) + 60deg)) } to { opacity: 1; transform: rotate(var(--r)) } }
 
 /* cover */
 .gw-cover .gw-copy { margin-top: 6cqw; }
@@ -254,10 +248,6 @@
 .lp-yr { display: flex; flex-direction: column; font: 900 42cqw/.84 var(--f-wide); letter-spacing: -.06em; margin-top: 18cqw; }
 .lp-yr span + span { padding-left: 14cqw; }
 .lp-ready { font: 800 8.4cqw/1.1 var(--f-wide); letter-spacing: -.03em; margin-top: 5cqw; max-width: 66cqw; }
-.lp-t { position: absolute; border-radius: 22%; box-shadow: 1.2cqw 1.2cqw 0 #0B0B0B; }
-.lp-t.a { width: 26cqw; height: 26cqw; background: #FF4FA8; right: 8cqw; bottom: 18cqw; transform: rotate(14deg); }
-.lp-t.b { width: 14cqw; height: 14cqw; background: #2F3BFF; left: 8cqw; bottom: 14cqw; transform: rotate(-12deg); }
-.lp-t.c { width: 8cqw; height: 8cqw; background: #0B0B0B; right: 6cqw; top: 46%; transform: rotate(24deg); }
 .lp-tap { position: absolute; left: 6cqw; bottom: 5cqw; font: 500 3.2cqw/1 var(--f-mono); letter-spacing: .14em; }
 
 .lp-sec { padding-top: 56px; padding-bottom: 20px; }
