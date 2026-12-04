@@ -3,6 +3,8 @@ import { getRecap, type Position } from "@/lib/recap";
 import { cardFonts } from "@/lib/fonts";
 import { TIER_COLORS } from "@/lib/tiers";
 import { date, pct, short } from "@/lib/format";
+import { storyCard } from "@/lib/cards";
+import { isCardStyle, isTheme } from "@/lib/story";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -123,7 +125,21 @@ export async function GET(req: Request, ctx: { params: Promise<{ address: string
     return new Response((e as Error).message, { status: 400 });
   }
   const tierColor = TIER_COLORS[r.tier];
-  const download = new URL(req.url).searchParams.has("download");
+  const sp = new URL(req.url).searchParams;
+  const download = sp.has("download");
+  const style = sp.get("style") ?? "bento";
+  if (style !== "classic") {
+    const card = storyCard(r, isCardStyle(style) ? style : "bento", isTheme(sp.get("theme")) ? (sp.get("theme") as never) : "lime", sp.get("format") === "og");
+    return new ImageResponse(card.node, {
+      width: card.width,
+      height: card.height,
+      fonts: await cardFonts(),
+      headers: {
+        "cache-control": "public, max-age=600",
+        ...(download ? { "content-disposition": `attachment; filename="bagbook-2026-${style}-${r.address.slice(0, 8)}.png"` } : {}),
+      },
+    });
+  }
   const serial = `NO. ${r.address.slice(2, 6).toUpperCase()}–${r.address.slice(-4).toUpperCase()}`;
 
   return new ImageResponse(

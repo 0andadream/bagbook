@@ -52,3 +52,10 @@ AGENTS.md
 CLAUDE.md
 
 shots/_video-tmp/
+
+# local working files
+demo/
+gitwrapped-ref/
+shots/dev/
+shots/cards/
+shots/story/

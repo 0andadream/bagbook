@@ -8,6 +8,7 @@ import { currentPrices, dailyHistory, priceOn, type PriceSource } from "./prices
 import { getTokens, type StockToken } from "./tokens";
 import { tierFor, type Tier } from "./tiers";
 import { persona } from "./lines";
+import { basenameFor } from "./basename";
 
 const DAY = 86400;
 const SNAP_CONCURRENCY = Number(process.env.SNAP_CONCURRENCY || 4);
@@ -37,6 +38,15 @@ export type Position = {
   transfersOut: number; // snapshot-to-snapshot decreases
 };
 
+export type Activity = {
+  days: number[]; // 00:00 UTC stamps since launch
+  held: number[]; // 1 if any material position was open that day
+  moves: number[]; // positions that grew or shrank vs the previous snapshot
+  value: number[]; // approx. book value that day (USD, daily closes)
+};
+
+export type MonthStat = { key: string; label: string; short: string; moves: number; heldDays: number };
+
 export type Recap = {
   address: string;
   generatedAt: number;
@@ -49,6 +59,14 @@ export type Recap = {
   best: Position | null;
   diamond: Position | null;
   persona: { title: string; line: string };
+  /** Longest run of consecutive days holding at least one name. */
+  streak: { days: number; from: number | null; to: number | null };
+  moves: { total: number; buys: number; sells: number };
+  months: MonthStat[];
+  bestMonth: MonthStat | null;
+  worst: Position | null;
+  basename: string | null;
+  activity: Activity;
   tier: Tier;
   tierIndex: number;
   positions: Position[];
@@ -68,7 +86,7 @@ const TTL = 30 * 60_000;
 const DIR = process.env.BAGBOOK_CACHE_DIR || join(tmpdir(), "bagbook-cache");
 async function readDisk(a: string): Promise<{ at: number; recap: Recap } | null> {
   try {
-    return JSON.parse(await readFile(join(DIR, `${a.toLowerCase()}.json`), "utf8"));
+    return JSON.parse(await readFile(join(DIR, `${a.toLowerCase()}.v3.json`), "utf8"));
   } catch {
     return null;
   }
@@ -76,7 +94,7 @@ async function readDisk(a: string): Promise<{ at: number; recap: Recap } | null>
 async function writeDisk(a: string, v: { at: number; recap: Recap }) {
   try {
     await mkdir(DIR, { recursive: true });
-    await writeFile(join(DIR, `${a.toLowerCase()}.json`), JSON.stringify(v));
+    await writeFile(join(DIR, `${a.toLowerCase()}.v3.json`), JSON.stringify(v));
   } catch {}
 }
 
@@ -166,6 +184,11 @@ async function build(address: `0x${string}`): Promise<Recap> {
   );
   for (const [k, days] of histRows) history.set(k, days);
 
+  const dayMoves = new Array(days.length).fill(0);
+
+  let tailMoves = 0; // moves after the last 00:00 UTC snapshot (today so far)
+  const dayHeld = new Array(days.length).fill(0);
+  const dayValue = new Array(days.length).fill(0);
   const positions: Position[] = tokList.map((t) => {
     const k = t.address.toLowerCase();
     const price = prices.get(k) ?? { usd: 0, source: "none" as PriceSource };
@@ -188,6 +211,8 @@ async function build(address: `0x${string}`): Promise<Recap> {
       if (bal > dust) {
         if (firstIn == null) firstIn = stamps[i];
         if (isDay) {
+          dayHeld[i] = 1;
+          dayValue[i] += (Number(bal) / scale) * (priceOn(hist, stamps[i]) ?? price.usd);
           daysHeld++;
           run++;
           longest = Math.max(longest, run);
@@ -199,6 +224,8 @@ async function build(address: `0x${string}`): Promise<Recap> {
       if (big > 0n && big * 200n > (prev > bal ? prev : bal)) {
         const px = priceOn(hist, stamps[i]) ?? price.usd;
         const qty = Number(big) / scale;
+        if (isDay) dayMoves[i]++;
+        else tailMoves++;
         if (delta > 0n) {
           ins++;
           cost += qty * px;
@@ -260,6 +287,49 @@ async function build(address: `0x${string}`): Promise<Recap> {
   const outs = positions.reduce((s, p) => s + p.transfersOut, 0);
   const { tier, index } = tierFor(diamond?.holdDays ?? 0, positions.length);
 
+  // Longest run of days with any position open.
+  let run = 0,
+    runFrom = 0,
+    streak = { days: 0, from: null as number | null, to: null as number | null };
+  dayHeld.forEach((h, i) => {
+    if (h) {
+      if (!run) runFrom = days[i];
+      run++;
+      if (run > streak.days) streak = { days: run, from: runFrom, to: days[i] };
+    } else run = 0;
+  });
+
+  // Months since launch (UTC).
+  const months: MonthStat[] = [];
+  days.forEach((d, i) => {
+    const dt = new Date(d * 1000);
+    const key = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}`;
+    let m = months.find((x) => x.key === key);
+    if (!m) {
+      m = {
+        key,
+        label: dt.toLocaleString("en-US", { month: "long", timeZone: "UTC" }),
+        short: dt.toLocaleString("en-US", { month: "short", timeZone: "UTC" }),
+        moves: 0,
+        heldDays: 0,
+      };
+      months.push(m);
+    }
+    m.moves += dayMoves[i];
+    m.heldDays += dayHeld[i];
+  });
+  if (months.length) months[months.length - 1].moves += tailMoves;
+  const bestMonth = months.reduce<MonthStat | null>(
+    (a, m) => (m.moves > 0 && (!a || m.moves > a.moves || (m.moves === a.moves && m.heldDays > a.heldDays)) ? m : a),
+    null,
+  );
+
+  // Worst pick: lowest approx. return among material, priced names; only if it lost money and isn't the best.
+  const worstCand = priced.length ? priced.reduce((a, b) => ((b.pnlPct ?? 1) < (a.pnlPct ?? 1) ? b : a)) : null;
+  const worst = worstCand && worstCand !== best && (worstCand.pnlPct ?? 0) < 0 ? worstCand : null;
+
+  const basename = await basenameFor(address).catch(() => null);
+
   return {
     address,
     generatedAt: now,
@@ -282,6 +352,13 @@ async function build(address: `0x${string}`): Promise<Recap> {
       bestPct: best?.pnlPct ?? null,
       address,
     }),
+    streak,
+    moves: { total: ins + outs, buys: ins, sells: outs },
+    months,
+    bestMonth,
+    worst,
+    basename,
+    activity: { days, held: dayHeld, moves: dayMoves, value: dayValue.map((v) => Math.round(v * 100) / 100) },
     tier,
     tierIndex: index,
     positions,
